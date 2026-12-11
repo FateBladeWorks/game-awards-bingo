@@ -23,7 +23,7 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 body:not(.host-access) #host,body:not(.host-access) .mobile-nav [data-view="host"]{display:none!important}body:not(.host-access) .mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))}body:not(.joined) #play,body:not(.joined) #leader,body:not(.joined) #host,body:not(.joined) #spectate,body:not(.joined) .mobile-nav{display:none!important}body:not(.joined) #setup{display:block!important}body:not(.joined) .layout{display:block;max-width:600px;margin:auto}body:not(.joined) #rules{display:none!important}#message{position:sticky;top:0;z-index:21} .host-roster{display:grid;gap:8px;margin-top:10px} .host-roster details{border:1px solid var(--line);border-radius:8px;padding:8px} .host-roster summary{cursor:pointer}#setup summary{cursor:pointer} .claimed-label{color:var(--muted)}
-</style></head><body><main><header><div><div class="eyebrow">December 10, 2026 • Discord edition</div><h1>The Game Awards Bingo</h1><p>Same events. Different cards. Maximum chaos.</p></div><div class="row"><span class="pill" id="connection">Connecting…</span><button id="spectate">Spectator view</button></div></header><div id="message" class="notice hidden" role="status" aria-live="polite"></div><div class="layout"><div class="stack" id="left"><section class="panel" id="setup"></section><section class="panel" id="play"></section></div><div class="stack"><section class="panel" id="leader"></section><section class="panel" id="host"></section><section class="panel" id="rules"></section></div></div><footer>Multiplayer beta 0.4 · Mobile-first · Standings sync automatically. Keep the same browser to recover your card.</footer></main><nav class="mobile-nav" aria-label="Game navigation"><button data-view="card"><span aria-hidden="true">▦</span>My card</button><button data-view="standings"><span aria-hidden="true">🏆</span>Standings</button><button data-view="rules"><span aria-hidden="true">☷</span>Rules</button><button data-view="players"><span aria-hidden="true">♙</span>Join / Edit</button><button data-view="host"><span aria-hidden="true">⚙</span>Host</button></nav><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+</style></head><body><main><header><div><div class="eyebrow">December 10, 2026 • Discord edition</div><h1>The Game Awards Bingo</h1><p>Same events. Different cards. Maximum chaos.</p></div><div class="row"><span class="pill" id="connection">Connecting…</span><button id="spectate">Spectator view</button></div></header><div id="message" class="notice hidden" role="status" aria-live="polite"></div><div class="layout"><div class="stack" id="left"><section class="panel" id="setup"></section><section class="panel" id="play"></section></div><div class="stack"><section class="panel" id="leader"></section><section class="panel" id="host"></section><section class="panel" id="rules"></section></div></div><footer>Multiplayer 0.5 · Card recovery · Mobile-first · Standings sync automatically. Keep the same browser to recover your card.</footer></main><nav class="mobile-nav" aria-label="Game navigation"><button data-view="card"><span aria-hidden="true">▦</span>My card</button><button data-view="standings"><span aria-hidden="true">🏆</span>Standings</button><button data-view="rules"><span aria-hidden="true">☷</span>Rules</button><button data-view="players"><span aria-hidden="true">♙</span>Join / Edit</button><button data-view="host"><span aria-hidden="true">⚙</span>Host</button></nav><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
 const cats={goty:{name:'Game of the Year',nominees:['007 First Light','Control Resonant','Grand Theft Auto VI','Phantom Blade Zero','Resident Evil Requiem','The Legend of Zelda: Ocarina of Time']},indie:{name:'Best Independent Game',nominees:['Big Walk','Cairn','Denshattack!','Mewgenics','Mina the Hollower']},rpg:{name:'Best RPG',nominees:['The Blood of Dawnwalker','Final Fantasy Resonance',"Fire Emblem: Fortune’s Weave",'Monster Hunter Stories 3: Twisted Reflection','Trails in the Sky 2nd Chapter']},action:{name:'Best Action Game',nominees:['Ace Combat 8: Wings of Theve','Gears of War: E-Day','Onimusha: Way of the Sword','Phantom Blade Zero','Saros']}};
 const events=[['premiere','“World Premiere”','The words are spoken or appear on screen.'],['now','“And it’s available now!”','A game, demo or DLC releases during the broadcast.'],['out','Trailer for a game that’s already out','A released game is promoted in a trailer.'],['movie','Movie/TV trailer no one cares about','Group consensus.'],['kojima','Hideo Kojima shows up','In person or via video message.'],['cinematic','Absolutely no gameplay','An entirely cinematic game trailer.'],['speed','Awards speedrun (3+ awards)','Three or more consecutive awards announced without acceptance speeches.'],['ai','AI is mentioned','In a gaming industry context.'],['flute','FLUTE GUY!','Pedro Eustache appears during a musical performance.'],['prior','Trailer for a game announced at a previous Game Awards','A game first announced at an earlier TGA gets a trailer.'],['banter','Celebrity has painfully obvious scripted banter','An awkward scripted exchange or forced joke.'],['knight','Game starring a sad European knight','A central character with a medieval European or equivalent fantasy aesthetic who looks appropriately miserable.'],['fbomb','Someone drops an F-bomb on stage','Spoken live on stage; trailers do not count.'],['muppets','Muppets','A Muppet appears during the show.'],['geoff','Geoff gets dunked on','Someone makes a joke at Geoff’s expense.'],['cozy','Back-to-back cozy games','Two consecutive game trailers for cozy games; group consensus.'],['untitled','Game announced without a title','No actual game title; working titles such as Project X count.'],['indie','Best Indie prediction','Correctly predict Best Independent Game.'],['rpg','Best RPG prediction','Correctly predict Best RPG.'],['action','Best Action prediction','Correctly predict Best Action Game.'],['gta','GTA 6 Goes for Six','GTA VI wins at least six awards.'],['mispronounce','Celebrity pronounces game title wrong','An identifiable mispronunciation by a celebrity.'],['remake','Remake of a game from last generation','A remake of a PS4/Xbox One-generation game is revealed.'],['nintendo','Nintendo actually announces something','A new Nintendo first-party game or DLC is announced.'],['goty','GOTY prediction','Correctly predict Game of the Year; this is not a free space.']];
@@ -60,5 +60,54 @@ $('start').onclick=()=>{if(confirm('Start the game and lock all predictions?'))r
 function render(force=false){const focus=document.activeElement,editing=$('setup').contains(focus)&&['INPUT','SELECT'].includes(focus.tagName);if(force||!editing)drawSetup();drawPlay();drawLeader();if(force||!$('host').contains(focus))drawHost()}
 $('rules').innerHTML=`<h2>Rules & square definitions</h2><details class="rules" open><summary>Square definitions & rules</summary><p>Preshow counts. One event can satisfy multiple squares. Disputes go to group consensus.</p><dl>${events.map(e=>`<dt>${esc(e[1])}</dt><dd>${esc(e[2])}</dd>`).join('')}</dl></details>`;$('spectate').onclick=()=>{spectator=!spectator;document.body.classList.toggle('spectator',spectator);$('spectate').textContent=spectator?'Exit spectator view':'Spectator view';setView(view,false);};
 async function boot(){render(true);setView('players',false);const cfg=window.BINGO_CONFIG||{};if(!cfg.url||!cfg.publishableKey||cfg.url.includes('YOUR-')||cfg.publishableKey.includes('YOUR_')){status('Not configured');message('Set your Supabase URL and publishable key in config.js before deploying.');return}try{if(!window.supabase)throw Error('Supabase library could not load. Check your internet connection.');client=window.supabase.createClient(cfg.url,cfg.publishableKey);const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session){const r=await client.auth.signInAnonymously();if(r.error)throw r.error}ready=true;await request('snapshot');render(true);setView(active()?'card':'players',false);setInterval(refresh,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('focus',refresh)}catch(e){status('Connection failed');message(e.message||'Could not connect. Check project settings and refresh.')}}
+
+// v0.5: host-issued one-time card recovery. Original game RPC stays untouched.
+async function recoveryRequest(action,payload){
+  if(!client||!ready||busy)return null;
+  busy=true;
+  try{
+    while(polling)await new Promise(r=>setTimeout(r,30));
+    const {data,error}=await client.rpc('bingo2026_recovery',{p_action:action,p_payload:payload});
+    if(error)throw error;
+    message('');return data;
+  }catch(e){message(e.message||'Recovery failed. Try again.');return null}
+  finally{busy=false}
+}
+const originalDrawSetup=drawSetup;
+drawSetup=function(){
+  originalDrawSetup();
+  if(!state.joined||active())return;
+  const section=document.createElement('section');
+  section.style.marginTop='18px';
+  section.innerHTML=`<h3>Recover your existing card</h3><p>Already registered? Ask the host for a private one-time recovery code. You can recover even after the game starts.</p><form id="recover-card"><label for="recovery-code">Recovery code</label><input id="recovery-code" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="40"><button class="primary" style="margin-top:8px" type="submit">Recover card</button></form>`;
+  $('setup').append(section);
+  $('recover-card').onsubmit=async e=>{
+    e.preventDefault();const code=$('recovery-code').value.trim();if(!code)return;
+    const result=await recoveryRequest('redeem',{code});
+    if(result){await request('snapshot');setView('card');message('Recovered card #'+result.card+' for '+result.name+'.');}
+  };
+};
+const originalDrawHost=drawHost;
+let issuedRecovery=null;
+drawHost=function(){
+  originalDrawHost();if(!state.host)return;
+  const section=document.createElement('section');section.style.marginTop='18px';
+  section.innerHTML=`<h3>Recover a player's card</h3><p>Choose their existing card. Send the generated code privately to that player only. Codes expire in 15 minutes and work once, even after the game starts.</p><label for="recover-player">Existing player</label><select id="recover-player"><option value="">Choose player</option>${state.players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · #${p.card}</option>`).join('')}</select><button id="issue-recovery" style="margin-top:8px" type="button">Generate recovery code</button><div id="issued-recovery" style="margin-top:8px"></div>`;
+  $('host').append(section);
+  const display=()=>{
+    if(!issuedRecovery)return;
+    $('issued-recovery').innerHTML=`<div class="notice"><b>Private code for ${esc(issuedRecovery.name)} · #${issuedRecovery.card}</b><input readonly id="issued-code" aria-label="Recovery code" value="${esc(issuedRecovery.code)}" style="margin:8px 0"><button type="button" id="copy-recovery">Copy code</button> <button type="button" id="hide-recovery">Hide</button><p>Send in a private DM, not the public channel.</p></div>`;
+    $('copy-recovery').onclick=async()=>{try{await navigator.clipboard.writeText(issuedRecovery.code);$('copy-recovery').textContent='Copied!'}catch(e){$('issued-code').select();}};
+    $('hide-recovery').onclick=()=>{issuedRecovery=null;$('issued-recovery').innerHTML=''};
+  };
+  display();
+  $('issue-recovery').onclick=async()=>{
+    const player=$('recover-player').value;if(!player)return message('Choose an existing player first.');
+    const p=state.players.find(x=>x.id===player);if(!p)return;
+    if(!confirm('Generate a recovery code for '+p.name+'? This allows the recipient to take ownership of their existing card.'))return;
+    const result=await recoveryRequest('issue',{player});if(result){issuedRecovery=result;display();}
+  };
+};
+
 boot();
 </script></body></html>
